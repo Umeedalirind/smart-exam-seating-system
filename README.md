@@ -6,6 +6,8 @@ examination halls. Students taking the same paper are seated apart
 system manages multiple halls, assigns seats efficiently, and produces
 organized seating plans that can be printed or saved to a file.
 
+**Live demo:** https://smart-exam-seating-system.proumiiseo.workers.dev — the full system running in the browser, no install needed.
+
 ## Features
 
 Core:
