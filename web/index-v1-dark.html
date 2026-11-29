@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Exam Seating System</title>
+<style>
+  :root {
+    --bg: #0B1016;
+    --card: #151B26;
+    --card2: #1A2230;
+    --field: #0F1620;
+    --ink: #F2F5F8;
+    --muted: #9AA7B8;
+    --line: #26303F;
+    --line2: #33405A;
+    --accent: #C6F432;
+    --accent-hover: #D8FF4D;
+    --accent-ink: #0B1016;
+    --ok: #4ADE80;
+    --ok-bg: rgba(74, 222, 128, 0.10);
+    --warn: #FBBF24;
+    --warn-bg: rgba(251, 191, 36, 0.10);
+    --err: #F87171;
+    --err-bg: rgba(248, 113, 113, 0.10);
+    --info: #7DD3FC;
+    --info-bg: rgba(125, 211, 252, 0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1000px 480px at 50% -10%, #16233A 0%, #0B1016 62%);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0D1522 0%, #101B2C 55%, #0B1016 100%);
+    border-bottom: 1px solid var(--line);
+    padding: 34px 20px 30px;
+    position: relative;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  header .wrap { max-width: 1120px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(198, 244, 50, 0.45);
+    background: rgba(198, 244, 50, 0.08);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  header p { margin: 0; color: #C3CEDD; font-size: 15px; max-width: 720px; }
+  header p.hero-meta { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  header p.hero-meta b { color: var(--accent); font-weight: 700; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 44px 16px; }
+  .intro {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    color: var(--muted);
+  }
+  .intro strong { color: var(--ink); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .card h2 {
+    margin: 0 0 14px 0;
+    font-size: 17px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h2.sub {
+    margin-top: 22px;
+    font-size: 15px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 800;
+    flex: none;
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card.generate { border-color: rgba(198, 244, 50, 0.35); }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px 0; color: #C3CEDD; }
+  label.inline {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
+    margin: 0 10px 8px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: var(--field);
+    cursor: pointer;
+  }
+  label.inline:has(input:checked) {
+    border-color: var(--accent);
+    background: rgba(198, 244, 50, 0.08);
+    color: var(--ink);
+  }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #2A3547;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--field);
+    color: var(--ink);
+  }
+  input::placeholder, textarea::placeholder { color: #5E6B7D; }
+  input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.16);
+  }
+  input[type="file"] { color: var(--muted); font-size: 13px; }
+  input[type="radio"], input[type="checkbox"] { margin-right: 6px; accent-color: var(--accent); }
+  textarea { min-height: 90px; resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 120px; }
+  button {
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); }
+  button.primary:hover { background: var(--accent-hover); }
+  button.secondary { background: transparent; color: var(--ink); border-color: #3A475C; }
+  button.secondary:hover { background: #1E2939; border-color: #4A5A75; }
+  button.danger { background: transparent; color: var(--err); border-color: rgba(248, 113, 113, 0.5); }
+  button.danger:hover { background: rgba(248, 113, 113, 0.10); }
+  .card.generate button.primary {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 15px;
+    box-shadow: 0 8px 24px rgba(198, 244, 50, 0.22);
+  }
+  .actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .msg {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    white-space: pre-line;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .msg.info { background: var(--info-bg); border-left-color: var(--info); }
+  .msg.ok { background: var(--ok-bg); border-left-color: var(--ok); }
+  .msg.warn { background: var(--warn-bg); border-left-color: var(--warn); }
+  .msg.error { background: var(--err-bg); border-left-color: var(--err); }
+  .msg:empty { display: none; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.data th, table.data td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.data th { background: #1B2432; font-size: 13px; color: #C3CEDD; }
+  table.data tbody tr:hover { background: rgba(198, 244, 50, 0.05); }
+  table.data td.num, table.data th.num { text-align: center; }
+  .scroll-x { overflow-x: auto; }
+  .hall-block { margin-bottom: 22px; }
+  .hall-block:last-child { margin-bottom: 0; }
+  .hall-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0 0 10px 0;
+    padding: 10px 14px;
+    background: #10161F;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+  }
+  table.seats { border-collapse: collapse; width: 100%; min-width: 420px; }
+  table.seats th, table.seats td {
+    border: 1px solid #2A3547;
+    padding: 9px 10px;
+    text-align: center;
+    min-width: 88px;
+  }
+  table.seats th { background: #1B2432; font-size: 13px; color: #C3CEDD; }
+  table.seats td .roll { font-weight: 800; display: block; color: #FFFFFF; font-size: 14px; }
+  table.seats td .sname { font-size: 11px; color: rgba(255, 255, 255, 0.72); display: block; }
+  table.seats td.empty { color: #5E6B7D; background: #10161F; }
+  table.seats tbody td:hover { filter: brightness(1.3); }
+  table.seats td.rowhead, table.seats th.rowhead {
+    background: #1B2432;
+    font-weight: 700;
+    min-width: 64px;
+    white-space: nowrap;
+    color: #C3CEDD;
+  }
+  .legend { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legend span.swatch {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    vertical-align: -1px;
+    margin: 0 4px 0 10px;
+  }
+  ul.plain { margin: 6px 0 0 0; padding-left: 20px; }
+  ul.plain li { margin-bottom: 4px; }
+  #stats-area {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .stats-line {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    background: #10161F;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stats-line span:first-child {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stats-line span:last-child { font-weight: 800; font-size: 18px; color: var(--ink); }
+  #stats-area .stats-line:nth-child(4) span:last-child,
+  #stats-area .stats-line:nth-child(5) span:last-child {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+  @media (max-width: 640px) {
+    header { padding: 24px 16px 22px; }
+    header h1 { font-size: 25px; }
+    .wrap { padding: 16px 12px 34px 12px; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .card { padding: 16px; }
+  }
+  @media print {
+    :root { --ink: #111111; --muted: #555555; --line: #BBBBBB; }
+    body { background: #FFFFFF; }
+    header { background: #FFFFFF; border-bottom: 2px solid #111111; }
+    header::after { display: none; }
+    header p { color: #444444; }
+    .badge { color: #111111; border-color: #999999; background: transparent; }
+    .card { background: #FFFFFF; box-shadow: none; break-inside: avoid; }
+    label.inline { background: #FFFFFF; }
+    .hall-title { background: #FFFFFF; }
+    .stats-line { background: #FFFFFF; }
+    input[type="text"], input[type="number"], textarea { background: #FFFFFF; color: #111111; border-color: #999999; }
+    table.data th, table.seats th, table.seats td.rowhead { background: #EEEEEE !important; color: #111111 !important; }
+    table.seats td { background: #FFFFFF !important; }
+    table.seats td .roll { color: #111111 !important; }
+    table.seats td .sname { color: #555555 !important; }
+    table.seats td.empty { background: #FFFFFF !important; color: #999999 !important; }
+    .msg { background: #FFFFFF !important; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">Java OOP Project &middot; Web Demo</span>
+    <h1>Smart Exam Seating System</h1>
+    <p>Automatic exam hall seating plans - students taking the same paper never sit next to each other.</p>
+    <p class="hero-meta"><b>4-direction</b> and <b>8-direction</b> rules &middot; Seeded shuffle &middot; Multi-hall support</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <strong>How to use:</strong> add students (or load the demo data), create one or more halls,
+    then generate the plan. Search any roll number to find its seat, validate the plan,
+    and save the chart as a text file for the notice board.
+  </div>
+
+  <div id="msg" class="msg info" role="status"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="step">1</span> Add Student</h2>
+      <label for="st-roll">Roll number</label>
+      <input type="text" id="st-roll" placeholder="e.g. OOP-01" autocomplete="off">
+      <label for="st-name">Name</label>
+      <input type="text" id="st-name" placeholder="e.g. Student-01" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="st-subject">Subject code</label>
+          <input type="text" id="st-subject" placeholder="e.g. OOP" autocomplete="off">
+        </div>
+        <div>
+          <label for="st-dept">Department</label>
+          <input type="text" id="st-dept" placeholder="e.g. CS" autocomplete="off">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btn-add-student" type="button">Add student</button>
+      </div>
+      <p class="hint">A duplicate roll number is rejected. Subject codes are stored in upper case. An empty department becomes "General".</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span> Add Invigilator</h2>
+      <label for="inv-name">Invigilator name</label>
+      <input type="text" id="inv-name" placeholder="e.g. Invigilator-01" autocomplete="off">
+      <div class="actions">
+        <button class="primary" id="btn-add-inv" type="button">Add invigilator</button>
+      </div>
+      <p class="hint">Invigilators are assigned to halls automatically, one per hall, round-robin, when a plan is generated.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span> Create Exam Hall</h2>
+      <label for="hall-name">Hall name</label>
+      <input type="text" id="hall-name" placeholder="e.g. Hall A" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="hall-rows">Rows</label>
+          <input type="number" id="hall-rows" min="1" value="4">
+        </div>
+        <div>
+          <label for="hall-cols">Columns</label>
+          <input type="number" id="hall-cols" min="1" value="5">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btn-add-hall" type="button">Create hall</button>
+      </div>
+      <p class="hint">You can create several halls. When hall 1 fills, overflow students flow into hall 2, and so on.</p>
+    </div>
+
+    <div class="card">
+      <h2>Students (<span id="student-count">0</span>)</h2>
+      <div class="scroll-x">
+        <table class="data" id="student-table">
+          <thead>
+            <tr><th>Roll no.</th><th>Name</th><th>Subject</th><th>Department</th></tr>
+          </thead>
+          <tbody id="student-tbody">
+            <tr><td colspan="4" style="color: var(--muted);">No students yet. Add students, import a CSV, or load the demo data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 class="sub">Halls and Invigilators</h2>
+      <div id="hall-list" style="font-size: 14px; color: var(--muted);">No halls yet.</div>
+      <div id="inv-list" style="font-size: 14px; color: var(--muted); margin-top: 6px;">No invigilators yet.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">4</span> Import Students from CSV</h2>
+      <label for="csv-file">CSV file (header: rollNo,name,subject,department)</label>
+      <input type="file" id="csv-file" accept=".csv,text/csv,text/plain">
+      <label for="csv-paste">Or paste CSV text here</label>
+      <textarea id="csv-paste" placeholder="rollNo,name,subject,department&#10;OOP-01,Student-01,OOP,CS&#10;OOP-02,Student-02,OOP,SE"></textarea>
+      <div class="actions">
+        <button class="primary" id="btn-import-file" type="button">Import file</button>
+        <button class="secondary" id="btn-import-paste" type="button">Import pasted text</button>
+      </div>
+      <p class="hint">Lines with fewer than 4 columns are skipped. Students whose roll number already exists are skipped.</p>
+    </div>
+
+    <div class="card generate">
+      <h2><span class="step">5</span> Generate Seating Plan</h2>
+      <label>Strictness level</label>
+      <label class="inline"><input type="radio" name="strictness" value="4" checked> 4-direction (up, down, left, right)</label>
+      <label class="inline"><input type="radio" name="strictness" value="8"> 8-direction (diagonals too)</label>
+      <label style="margin-top: 12px;"><input type="checkbox" id="opt-dept"> Also separate same-department students</label>
+      <label for="seed">Seed for shuffle (number, or blank for random)</label>
+      <input type="text" id="seed" placeholder="e.g. 42" autocomplete="off">
+      <div class="actions">
+        <button class="primary" id="btn-generate" type="button">Generate seating plan</button>
+      </div>
+      <p class="hint">The same seed always gives the same plan. A different seed gives a different plan.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">6</span> Search by Roll Number</h2>
+      <label for="search-roll">Roll number</label>
+      <input type="text" id="search-roll" placeholder="e.g. OOP-01" autocomplete="off">
+      <div class="actions">
+        <button class="primary" id="btn-search" type="button">Search</button>
+      </div>
+      <div id="search-result" style="margin-top: 10px; font-size: 14px;"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">7</span> Validate Plan</h2>
+      <p style="margin-top: 0; color: var(--muted);">Re-checks every occupied seat against the active rules and lists any violations.</p>
+      <div class="actions" style="margin-top: 0;">
+        <button class="secondary" id="btn-validate" type="button">Validate plan</button>
+      </div>
+      <div id="validate-result" style="margin-top: 10px; font-size: 14px;"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>Seating Chart</h2>
+      <div id="chart-area">
+        <p style="color: var(--muted);">No plan generated yet. Add students and a hall, then use Generate to create a plan.</p>
+      </div>
+      <div class="actions no-print">
+        <button class="secondary" id="btn-save" type="button">Save chart as .txt file</button>
+        <button class="secondary" id="btn-print" type="button">Print this page</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Stats</h2>
+      <div id="stats-area"></div>
+      <div class="actions">
+        <button class="secondary" id="btn-stats" type="button">Refresh stats</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Demo Data and Reset</h2>
+      <p style="margin-top: 0;">Load the exact demo example: 20 students (9 OOP, 5 DSA, 6 MTH) in one hall (Hall A, 4 rows x 5 cols) with 2 invigilators.</p>
+      <div class="actions" style="margin-top: 0;">
+        <button class="primary" id="btn-demo" type="button">Load demo data</button>
+        <button class="danger" id="btn-clear" type="button">Clear everything</button>
+      </div>
+      <p class="hint">Loading demo data replaces the current students, halls and invigilators.</p>
+    </div>
+  </div>
+
+  <footer>Web version of the Java console project "Smart Exam Seating System" - same algorithm, same rules, same messages.</footer>
+</div>
+<script>
+"use strict";
+/* Core logic: a faithful port of the Java package `seating`.
+   No DOM access happens at load time, so this block can also run under Node
+   for testing. The browser UI is wired up in initUI() below. */
+
+/* Seeded PRNG (mulberry32). Used for shuffling, never Math.random. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleArray(arr, rand) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+}
+
+function padRight(str, width) {
+  str = String(str);
+  while (str.length < width) str += " ";
+  return str;
+}
+
+/* Subject: code is trimmed and upper-cased; name defaults to the code. */
+function makeSubject(code, name) {
+  if (code == null || String(code).trim() === "") {
+    throw new Error("Subject code must not be empty.");
+  }
+  var c = String(code).trim().toUpperCase();
+  var n = (name == null || String(name).trim() === "") ? c : String(name).trim();
+  return { code: c, name: n };
+}
+
+/* Student: department defaults to "General" when empty. */
+function makeStudent(rollNo, name, subject, department) {
+  if (rollNo == null || String(rollNo).trim() === "") {
+    throw new Error("Roll number must not be empty.");
+  }
+  if (name == null || String(name).trim() === "") {
+    throw new Error("Name must not be empty.");
+  }
+  if (!subject) {
+    throw new Error("Subject must not be null.");
+  }
+  return {
+    rollNo: String(rollNo).trim(),
+    name: String(name).trim(),
+    subject: subject,
+    department: (department == null || String(department).trim() === "")
+      ? "General" : String(department).trim()
+  };
+}
+
+function makeInvigilator(name) {
+  if (name == null || String(name).trim() === "") {
+    throw new Error("Name must not be empty.");
+  }
+  return { name: String(name).trim(), assignedHall: null };
+}
+
+function makeSeat(row, col) {
+  return { row: row, col: col, occupant: null };
+}
+
+function makeHall(name, rows, cols) {
+  if (name == null || String(name).trim() === "") {
+    throw new Error("Hall name must not be empty.");
+  }
+  if (!(rows > 0) || !(cols > 0) || Math.floor(rows) !== rows || Math.floor(cols) !== cols) {
+    throw new Error("Rows and columns must be positive whole numbers.");
+  }
+  var grid = [];
+  for (var r = 0; r < rows; r++) {
+    var rowArr = [];
+    for (var c = 0; c < cols; c++) rowArr.push(makeSeat(r + 1, c + 1));
+    grid.push(rowArr);
+  }
+  var hall = {
+    name: String(name).trim(),
+    rows: rows,
+    cols: cols,
+    grid: grid,
+    invigilator: null,
+    totalSeats: function () { return this.rows * this.cols; },
+    getSeat: function (row, col) { return this.grid[row - 1][col - 1]; },
+    occupiedCount: function () {
+      var n = 0;
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 0; c < this.cols; c++) {
+          if (this.grid[r][c].occupant) n++;
+        }
+      }
+      return n;
+    },
+    findSeatByRollNo: function (rollNo) {
+      var wanted = String(rollNo).toLowerCase();
+      for (var r = 0; r < this.rows; r++) {
+        for (var c = 0; c < this.cols; c++) {
+          var seat = this.grid[r][c];
+          if (seat.occupant && seat.occupant.rollNo.toLowerCase() === wanted) return seat;
+        }
+      }
+      return null;
+    }
+  };
+  return hall;
+}
+
+/* Rules. Each rule has isValid(seat, student, hall) and a description,
+   exactly like the Java SeatingRule interface. */
+var DIRS4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+var DIRS8 = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+function neighboursShare(seat, student, hall, dirs, sameFn) {
+  for (var i = 0; i < dirs.length; i++) {
+    var r = seat.row + dirs[i][0];
+    var c = seat.col + dirs[i][1];
+    if (r < 1 || r > hall.rows || c < 1 || c > hall.cols) continue;
+    var nb = hall.getSeat(r, c);
+    if (nb.occupant && sameFn(nb.occupant)) return true;
+  }
+  return false;
+}
+
+function NoSameSubjectRule() {
+  return {
+    kind: "subject",
+    description: "No two students of the same subject sit next to each other (up, down, left, right).",
+    isValid: function (seat, student, hall) {
+      return !neighboursShare(seat, student, hall, DIRS4, function (o) {
+        return o.subject.code === student.subject.code;
+      });
+    }
+  };
+}
+
+function NoSameSubjectDiagonalRule() {
+  return {
+    kind: "subject",
+    diagonal: true,
+    description: "No two students of the same subject sit next to each other, diagonals included (8 directions).",
+    isValid: function (seat, student, hall) {
+      return !neighboursShare(seat, student, hall, DIRS8, function (o) {
+        return o.subject.code === student.subject.code;
+      });
+    }
+  };
+}
+
+function NoSameDepartmentRule() {
+  return {
+    kind: "department",
+    description: "No two students of the same department sit next to each other (up, down, left, right).",
+    isValid: function (seat, student, hall) {
+      return !neighboursShare(seat, student, hall, DIRS4, function (o) {
+        return o.department.toLowerCase() === student.department.toLowerCase();
+      });
+    }
+  };
+}
+
+/* SeatingPlanner: greedy placement with real backtracking (depth-first
+   search), exactly like the Java class of the same name. */
+var MAX_NODES = 500000;
+
+function SeatingPlanner(rules, seed) {
+  if (!rules || rules.length === 0) {
+    throw new Error("At least one seating rule is required.");
+  }
+  this.rules = rules.slice();
+  this.random = mulberry32(seed | 0);
+  this.nodesVisited = 0;
+}
+
+SeatingPlanner.prototype.usesDiagonalRule = function () {
+  return this.rules.some(function (r) { return r.diagonal === true; });
+};
+
+SeatingPlanner.prototype.usesDepartmentRule = function () {
+  return this.rules.some(function (r) { return r.kind === "department"; });
+};
+
+/* Maximum students of one subject that can ever be seated apart in this
+   hall. 4-direction: a chessboard colouring gives ceil(seats / 2).
+   8-direction: kings on a board give ceil(rows / 2) * ceil(cols / 2). */
+SeatingPlanner.prototype.maxSameSubjectPerHall = function (hall) {
+  if (this.usesDiagonalRule()) {
+    return Math.floor((hall.rows + 1) / 2) * Math.floor((hall.cols + 1) / 2);
+  }
+  return Math.floor((hall.rows * hall.cols + 1) / 2);
+};
+
+/* Counts students per subject code, in first-seen order. */
+SeatingPlanner.prototype.countBySubject = function (students) {
+  var counts = [];
+  var seen = {};
+  students.forEach(function (s) {
+    var code = s.subject.code;
+    if (seen[code] === undefined) {
+      seen[code] = counts.length;
+      counts.push({ code: code, count: 0 });
+    }
+    counts[seen[code]].count++;
+  });
+  return counts;
+};
+
+/* Feasibility pre-check, run BEFORE placing anyone. Returns warning
+   messages (empty array when everything fits). */
+SeatingPlanner.prototype.feasibilityWarnings = function (students, halls) {
+  var self = this;
+  var warnings = [];
+  var counts = this.countBySubject(students);
+  var totalMax = 0;
+  halls.forEach(function (h) { totalMax += self.maxSameSubjectPerHall(h); });
+  var mode = this.usesDiagonalRule() ? "8-direction" : "4-direction";
+  counts.forEach(function (e) {
+    if (e.count > totalMax) {
+      warnings.push("WARNING: " + e.count + " students take subject "
+        + e.code + ", but at most " + totalMax
+        + " of them can ever be seated apart under " + mode
+        + " rules in these halls. The plan will be attempted, "
+        + "but it may be impossible.");
+    }
+  });
+  return warnings;
+};
+
+SeatingPlanner.prototype.describeRules = function () {
+  return this.rules.map(function (r) { return r.description; }).join(", ");
+};
+
+/* Generates a plan for all students across all halls. Hall 1 is filled
+   first, then hall 2, and so on. */
+SeatingPlanner.prototype.generate = function (students, halls) {
+  if (!students || students.length === 0) {
+    throw new Error("No students to seat.");
+  }
+  if (!halls || halls.length === 0) {
+    throw new Error("No exam halls available.");
+  }
+  var totalSeats = 0;
+  halls.forEach(function (h) { totalSeats += h.rows * h.cols; });
+  if (students.length > totalSeats) {
+    throw new Error("Not enough seats: " + students.length
+      + " students but only " + totalSeats + " seats across "
+      + halls.length + " hall(s). Add another hall or remove students.");
+  }
+
+  /* Group by subject (first-seen order) and shuffle inside each group
+     with the seed. */
+  var groups = new Map();
+  students.forEach(function (s) {
+    var code = s.subject.code;
+    if (!groups.has(code)) groups.set(code, []);
+    groups.get(code).push(s);
+  });
+  var self = this;
+  groups.forEach(function (group) { shuffleArray(group, self.random); });
+  var remaining = [];
+  groups.forEach(function (group) { remaining = remaining.concat(group); });
+
+  /* All seats in order: hall 1 row-major, then hall 2, and so on. */
+  var slots = [];
+  halls.forEach(function (hall) {
+    for (var r = 1; r <= hall.rows; r++) {
+      for (var c = 1; c <= hall.cols; c++) {
+        slots.push({ hall: hall, seat: hall.getSeat(r, c) });
+      }
+    }
+  });
+
+  this.nodesVisited = 0;
+  var solved = this.placeNext(slots, 0, remaining);
+  if (!solved) {
+    throw new Error("No valid seating arrangement exists "
+      + "for " + students.length + " students under the active rules ("
+      + this.describeRules() + "). Try fewer students of the largest subject, "
+      + "more halls, or a lower strictness level.");
+  }
+};
+
+/* Depth-first search with backtracking over the seat list. */
+SeatingPlanner.prototype.placeNext = function (slots, index, remaining) {
+  if (remaining.length === 0) return true;
+  if (index >= slots.length) return false;
+  this.nodesVisited++;
+  if (this.nodesVisited > MAX_NODES) return false;
+  var slot = slots[index];
+  var candidates = this.orderedCandidates(remaining);
+  for (var i = 0; i < candidates.length; i++) {
+    var cand = candidates[i];
+    if (this.canPlace(slot, cand)) {
+      var pos = remaining.indexOf(cand);
+      remaining.splice(pos, 1);
+      slot.seat.occupant = cand;
+      if (this.placeNext(slots, index + 1, remaining)) return true;
+      slot.seat.occupant = null;
+      remaining.splice(pos, 0, cand);
+    }
+  }
+  return false;
+};
+
+/* Candidates ordered largest remaining subject group first. */
+SeatingPlanner.prototype.orderedCandidates = function (remaining) {
+  var groups = new Map();
+  remaining.forEach(function (s) {
+    var code = s.subject.code;
+    if (!groups.has(code)) groups.set(code, []);
+    groups.get(code).push(s);
+  });
+  var ordered = Array.from(groups.values());
+  ordered.sort(function (a, b) { return b.length - a.length; });
+  var result = [];
+  ordered.forEach(function (g) { result = result.concat(g); });
+  return result;
+};
+
+SeatingPlanner.prototype.canPlace = function (slot, candidate) {
+  for (var i = 0; i < this.rules.length; i++) {
+    if (!this.rules[i].isValid(slot.seat, candidate, slot.hall)) return false;
+  }
+  return true;
+};
+
+/* Validates a finished plan: re-checks every occupied seat against every
+   active rule and returns one message per violation. An empty array means
+   the plan is valid (0 violations). */
+SeatingPlanner.prototype.validate = function (halls) {
+  var violations = [];
+  var subjectRule = false, diagonalRule = false, departmentRule = false;
+  this.rules.forEach(function (rule) {
+    if (rule.diagonal) { diagonalRule = true; subjectRule = true; }
+    else if (rule.kind === "department") { departmentRule = true; }
+    else { subjectRule = true; }
+  });
+  var self = this;
+  halls.forEach(function (hall) {
+    for (var r = 1; r <= hall.rows; r++) {
+      for (var c = 1; c <= hall.cols; c++) {
+        var seat = hall.getSeat(r, c);
+        if (!seat.occupant) continue;
+        self.checkPair(hall, seat, r, c + 1, subjectRule, diagonalRule, departmentRule, violations);
+        self.checkPair(hall, seat, r + 1, c, subjectRule, diagonalRule, departmentRule, violations);
+        if (diagonalRule) {
+          self.checkPair(hall, seat, r + 1, c + 1, subjectRule, diagonalRule, departmentRule, violations);
+          self.checkPair(hall, seat, r + 1, c - 1, subjectRule, diagonalRule, departmentRule, violations);
+        }
+      }
+    }
+  });
+  return violations;
+};
+
+SeatingPlanner.prototype.checkPair = function (hall, seat, r2, c2,
+    subjectRule, diagonalRule, departmentRule, violations) {
+  if (r2 < 1 || r2 > hall.rows || c2 < 1 || c2 > hall.cols) return;
+  var other = hall.getSeat(r2, c2);
+  if (!other.occupant) return;
+  var a = seat.occupant;
+  var b = other.occupant;
+  var where = hall.name + ": Row " + seat.row + " Col " + seat.col
+    + " (" + a.rollNo + ") next to Row " + r2 + " Col " + c2
+    + " (" + b.rollNo + ")";
+  if (subjectRule && a.subject.code === b.subject.code) {
+    violations.push(where + " share subject " + a.subject.code);
+  }
+  var isDiagonal = (r2 !== seat.row && c2 !== seat.col);
+  if (departmentRule && !isDiagonal
+      && a.department.toLowerCase() === b.department.toLowerCase()) {
+    violations.push(where + " share department " + a.department);
+  }
+};
+
+/* CSV import (header: rollNo,name,subject,department). Returns
+   { students, skipped } where skipped holds the bad lines. */
+function parseCsvText(text) {
+  var lines = String(text).split(/\r\n|\r|\n/);
+  var students = [];
+  var skipped = [];
+  var start = 0;
+  if (lines.length > 0 && lines[0].trim().toLowerCase().indexOf("rollno") === 0) start = 1;
+  for (var i = start; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var parts = line.split(",");
+    if (parts.length < 4) { skipped.push(line); continue; }
+    students.push(makeStudent(
+      parts[0].trim(),
+      parts[1].trim(),
+      makeSubject(parts[2].trim(), parts[2].trim()),
+      parts[3].trim()
+    ));
+  }
+  return { students: students, skipped: skipped };
+}
+
+/* Demo data: exactly the Java demo - 20 students (9 OOP, 5 DSA, 6 MTH),
+   departments cycling CS, SE, IT. */
+function createDemoStudents() {
+  var oop = makeSubject("OOP", "Object Oriented Programming");
+  var dsa = makeSubject("DSA", "Data Structures and Algorithms");
+  var mth = makeSubject("MTH", "Discrete Mathematics");
+  var departments = ["CS", "SE", "IT"];
+  var list = [];
+  var n = 0;
+  function pad(i) { return i < 10 ? "0" + i : String(i); }
+  var i;
+  for (i = 1; i <= 9; i++) {
+    n++;
+    list.push(makeStudent("OOP-" + pad(i), "Student-" + pad(n), oop, departments[(n - 1) % 3]));
+  }
+  for (i = 1; i <= 5; i++) {
+    n++;
+    list.push(makeStudent("DSA-" + pad(i), "Student-" + pad(n), dsa, departments[(n - 1) % 3]));
+  }
+  for (i = 1; i <= 6; i++) {
+    n++;
+    list.push(makeStudent("MTH-" + pad(i), "Student-" + pad(n), mth, departments[(n - 1) % 3]));
+  }
+  return list;
+}
+
+function createDemoHall() {
+  return makeHall("Hall A", 4, 5);
+}
+
+function createDemoInvigilators() {
+  return [makeInvigilator("Invigilator-01"), makeInvigilator("Invigilator-02")];
+}
+
+/* Finds the seat of a student by roll number across halls, or null. */
+function findSeat(halls, rollNo) {
+  for (var i = 0; i < halls.length; i++) {
+    var seat = halls[i].findSeatByRollNo(rollNo);
+    if (seat) return { hall: halls[i], seat: seat };
+  }
+  return null;
+}
+
+/* Notice-board text chart, in the exact format of the Java file save. */
+function buildChartText(halls) {
+  var lines = [];
+  lines.push("SMART EXAM SEATING SYSTEM - SEATING CHART");
+  lines.push("==========================================");
+  halls.forEach(function (hall) {
+    lines.push("");
+    lines.push("Hall: " + hall.name + " (" + hall.rows + " rows x " + hall.cols + " cols)");
+    lines.push("Invigilator: " + (hall.invigilator ? hall.invigilator.name : "None"));
+    lines.push("------------------------------------------");
+    var header = "        ";
+    for (var c = 1; c <= hall.cols; c++) header += padRight("Col " + c, 10);
+    lines.push(header);
+    for (var r = 1; r <= hall.rows; r++) {
+      var rowLine = "Row " + padRight(String(r), 3);
+      for (var cc = 1; cc <= hall.cols; cc++) {
+        var seat = hall.getSeat(r, cc);
+        rowLine += padRight(seat.occupant ? seat.occupant.rollNo : "----", 10);
+      }
+      lines.push(rowLine);
+    }
+    lines.push("------------------------------------------");
+    lines.push("Seat list (roll number - seat):");
+    for (var r2 = 1; r2 <= hall.rows; r2++) {
+      for (var c2 = 1; c2 <= hall.cols; c2++) {
+        var s2 = hall.getSeat(r2, c2);
+        if (s2.occupant) {
+          lines.push(s2.occupant.rollNo + " - Row " + r2 + ", Col " + c2
+            + " (" + s2.occupant.name + ")");
+        }
+      }
+    }
+  });
+  return lines.join("\n") + "\n";
+}
+
+/* Serialises a plan (hall, row, col, roll no per occupied seat) so two
+   plans can be compared for equality in tests. */
+function serialisePlan(halls) {
+  var out = [];
+  halls.forEach(function (hall) {
+    for (var r = 1; r <= hall.rows; r++) {
+      for (var c = 1; c <= hall.cols; c++) {
+        var seat = hall.getSeat(r, c);
+        if (seat.occupant) out.push(hall.name + ":" + r + ":" + c + "=" + seat.occupant.rollNo);
+      }
+    }
+  });
+  return out.join("|");
+}
+
+/* Expose the core for Node testing. */
+globalThis.SeatingCore = {
+  mulberry32: mulberry32,
+  shuffleArray: shuffleArray,
+  makeSubject: makeSubject,
+  makeStudent: makeStudent,
+  makeInvigilator: makeInvigilator,
+  makeHall: makeHall,
+  NoSameSubjectRule: NoSameSubjectRule,
+  NoSameSubjectDiagonalRule: NoSameSubjectDiagonalRule,
+  NoSameDepartmentRule: NoSameDepartmentRule,
+  SeatingPlanner: SeatingPlanner,
+  MAX_NODES: MAX_NODES,
+  parseCsvText: parseCsvText,
+  createDemoStudents: createDemoStudents,
+  createDemoHall: createDemoHall,
+  createDemoInvigilators: createDemoInvigilators,
+  findSeat: findSeat,
+  buildChartText: buildChartText,
+  serialisePlan: serialisePlan
+};
+
+/* ------------------------------------------------------------------ */
+/* Browser UI. Only runs when a document exists (never under Node).    */
+/* ------------------------------------------------------------------ */
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+
+  var students = [];
+  var invigilators = [];
+  var halls = [];
+  var planGenerated = false;
+  var lastPlanner = null;
+  var lastSeed = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function showMessage(kind, text) {
+    var box = $("msg");
+    box.className = "msg " + kind;
+    box.textContent = text;
+  }
+
+  function subjectColour(code) {
+    var h = 0;
+    for (var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
+    return "hsl(" + (h % 360) + ", 55%, 30%)";
+  }
+
+  function renderStudents() {
+    $("student-count").textContent = students.length;
+    var tbody = $("student-tbody");
+    if (students.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color: var(--muted);">No students yet. Add students, import a CSV, or load the demo data.</td></tr>';
+      return;
+    }
+    var html = "";
+    students.forEach(function (s) {
+      html += "<tr><td>" + esc(s.rollNo) + "</td><td>" + esc(s.name) + "</td><td>"
+        + esc(s.subject.code) + "</td><td>" + esc(s.department) + "</td></tr>";
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderHalls() {
+    var hallList = $("hall-list");
+    if (halls.length === 0) {
+      hallList.textContent = "No halls yet.";
+    } else {
+      var items = halls.map(function (h) {
+        return esc(h.name) + " (" + h.rows + " rows x " + h.cols + " cols = "
+          + (h.rows * h.cols) + " seats, " + h.occupiedCount() + " occupied"
+          + (h.invigilator ? ", invigilator: " + esc(h.invigilator.name) : ", no invigilator yet") + ")";
+      });
+      hallList.innerHTML = "<ul class='plain'><li>" + items.join("</li><li>") + "</li></ul>";
+    }
+    var invList = $("inv-list");
+    if (invigilators.length === 0) {
+      invList.textContent = "No invigilators yet.";
+    } else {
+      invList.textContent = "Invigilators: " + invigilators.map(function (v) { return v.name; }).join(", ");
+    }
+  }
+
+  function renderChart() {
+    var area = $("chart-area");
+    if (!planGenerated) {
+      area.innerHTML = "<p style='color: var(--muted);'>No plan generated yet. Add students and a hall, then use Generate to create a plan.</p>";
+      return;
+    }
+    var html = "";
+    var legendCodes = {};
+    halls.forEach(function (hall) {
+      html += '<div class="hall-block">';
+      html += '<p class="hall-title">Hall: ' + esc(hall.name) + ' (' + hall.rows + ' rows x ' + hall.cols
+        + ' cols) - Invigilator: ' + (hall.invigilator ? esc(hall.invigilator.name) : "None") + '</p>';
+      html += '<div class="scroll-x"><table class="seats"><thead><tr><th class="rowhead"></th>';
+      for (var c = 1; c <= hall.cols; c++) html += "<th>Col " + c + "</th>";
+      html += "</tr></thead><tbody>";
+      for (var r = 1; r <= hall.rows; r++) {
+        html += '<tr><td class="rowhead">Row ' + r + '</td>';
+        for (var cc = 1; cc <= hall.cols; cc++) {
+          var seat = hall.getSeat(r, cc);
+          if (seat.occupant) {
+            var code = seat.occupant.subject.code;
+            legendCodes[code] = true;
+            html += '<td style="background: ' + subjectColour(code) + '"><span class="roll">'
+              + esc(seat.occupant.rollNo) + '</span><span class="sname">' + esc(seat.occupant.name) + '</span></td>';
+          } else {
+            html += '<td class="empty">----</td>';
+          }
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table></div></div>";
+    });
+    var codes = Object.keys(legendCodes);
+    if (codes.length > 0) {
+      html += '<p class="legend">Subjects:';
+      codes.forEach(function (code) {
+        html += '<span class="swatch" style="background: ' + subjectColour(code) + '"></span>' + esc(code);
+      });
+      html += "</p>";
+    }
+    area.innerHTML = html;
+  }
+
+  function renderStats() {
+    var area = $("stats-area");
+    var totalSeats = 0;
+    halls.forEach(function (h) { totalSeats += h.rows * h.cols; });
+    var html = "";
+    html += '<div class="stats-line"><span>Total students</span><span>' + students.length + '</span></div>';
+    html += '<div class="stats-line"><span>Total invigilators</span><span>' + invigilators.length + '</span></div>';
+    html += '<div class="stats-line"><span>Total halls (' + totalSeats + ' seats)</span><span>' + halls.length + '</span></div>';
+    html += '<div class="stats-line"><span>Students per subject</span><span>';
+    if (students.length === 0) {
+      html += "none";
+    } else {
+      var counts = {};
+      var order = [];
+      students.forEach(function (s) {
+        if (counts[s.subject.code] === undefined) { counts[s.subject.code] = 0; order.push(s.subject.code); }
+        counts[s.subject.code]++;
+      });
+      html += order.map(function (code) { return esc(code) + ": " + counts[code]; }).join(", ");
+    }
+    html += '</span></div>';
+    html += '<div class="stats-line"><span>Occupancy per hall</span><span>';
+    if (halls.length === 0) {
+      html += "none";
+    } else {
+      html += halls.map(function (h) { return esc(h.name) + ": " + h.occupiedCount() + "/" + (h.rows * h.cols); }).join(", ");
+    }
+    html += '</span></div>';
+    if (planGenerated && lastPlanner) {
+      var violations = lastPlanner.validate(halls);
+      html += '<div class="stats-line"><span>Violations in current plan</span><span>' + violations.length + '</span></div>';
+      html += '<div class="stats-line"><span>Last seed used</span><span>' + lastSeed + '</span></div>';
+    } else {
+      html += '<div class="stats-line"><span>Plan</span><span>No plan generated yet.</span></div>';
+    }
+    area.innerHTML = html;
+  }
+
+  function renderAll() {
+    renderStudents();
+    renderHalls();
+    renderChart();
+    renderStats();
+  }
+
+  function studentExists(rollNo) {
+    var wanted = rollNo.toLowerCase();
+    return students.some(function (s) { return s.rollNo.toLowerCase() === wanted; });
+  }
+
+  function markPlanStale() {
+    planGenerated = false;
+    lastPlanner = null;
+  }
+
+  function assignInvigilators() {
+    if (invigilators.length === 0) return;
+    for (var i = 0; i < halls.length; i++) {
+      var inv = invigilators[i % invigilators.length];
+      halls[i].invigilator = inv;
+      inv.assignedHall = halls[i];
+    }
+  }
+
+  function doImportCsv(text) {
+    var parsed;
+    try {
+      parsed = parseCsvText(text);
+    } catch (e) {
+      showMessage("error", "Could not read the CSV: " + e.message);
+      return;
+    }
+    var added = 0;
+    parsed.students.forEach(function (s) {
+      if (!studentExists(s.rollNo)) { students.push(s); added++; }
+    });
+    if (added > 0) markPlanStale();
+    var msg = "Imported " + added + " new students (" + parsed.students.length + " rows read).";
+    if (parsed.skipped.length > 0) {
+      msg += " Skipped " + parsed.skipped.length + " bad line(s) (needs 4 columns).";
+    }
+    showMessage("ok", msg);
+    renderAll();
+  }
+
+  function initUI() {
+    $("btn-add-student").addEventListener("click", function () {
+      var rollNo = $("st-roll").value.trim();
+      var name = $("st-name").value.trim();
+      var subjectCode = $("st-subject").value.trim();
+      var department = $("st-dept").value.trim();
+      if (!rollNo || !name || !subjectCode) {
+        showMessage("error", "Roll number, name and subject code are all required.");
+        return;
+      }
+      if (studentExists(rollNo)) {
+        showMessage("error", "A student with roll number " + rollNo + " already exists.");
+        return;
+      }
+      try {
+        students.push(makeStudent(rollNo, name, makeSubject(subjectCode, subjectCode), department));
+      } catch (e) {
+        showMessage("error", "Error: " + e.message);
+        return;
+      }
+      markPlanStale();
+      showMessage("ok", "Student " + rollNo + " added.");
+      $("st-roll").value = ""; $("st-name").value = "";
+      $("st-subject").value = ""; $("st-dept").value = "";
+      renderAll();
+    });
+
+    $("btn-add-inv").addEventListener("click", function () {
+      var name = $("inv-name").value.trim();
+      if (!name) {
+        showMessage("error", "Invigilator name is required.");
+        return;
+      }
+      invigilators.push(makeInvigilator(name));
+      showMessage("ok", "Invigilator " + name + " added.");
+      $("inv-name").value = "";
+      renderAll();
+    });
+
+    $("btn-add-hall").addEventListener("click", function () {
+      var name = $("hall-name").value.trim();
+      var rows = parseInt($("hall-rows").value, 10);
+      var cols = parseInt($("hall-cols").value, 10);
+      if (!name) {
+        showMessage("error", "Hall name is required.");
+        return;
+      }
+      if (isNaN(rows) || isNaN(cols) || rows < 1 || cols < 1) {
+        showMessage("error", "Rows and columns must be positive whole numbers.");
+        return;
+      }
+      try {
+        halls.push(makeHall(name, rows, cols));
+      } catch (e) {
+        showMessage("error", "Error: " + e.message);
+        return;
+      }
+      markPlanStale();
+      showMessage("ok", "Hall " + name + " created (" + rows + " x " + cols + " = " + (rows * cols) + " seats).");
+      $("hall-name").value = "";
+      renderAll();
+    });
+
+    $("btn-import-file").addEventListener("click", function () {
+      var file = $("csv-file").files[0];
+      if (!file) {
+        showMessage("error", "Choose a CSV file first, or paste the CSV text and use Import pasted text.");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () { doImportCsv(String(reader.result)); };
+      reader.onerror = function () { showMessage("error", "Could not read file: " + file.name); };
+      reader.readAsText(file);
+    });
+
+    $("btn-import-paste").addEventListener("click", function () {
+      var text = $("csv-paste").value;
+      if (!text.trim()) {
+        showMessage("error", "Paste the CSV text first.");
+        return;
+      }
+      doImportCsv(text);
+    });
+
+    $("btn-generate").addEventListener("click", function () {
+      if (students.length === 0) {
+        showMessage("error", "No students yet. Add students, import a CSV, or load demo data.");
+        return;
+      }
+      if (halls.length === 0) {
+        showMessage("error", "No halls yet. Create a hall first or load demo data.");
+        return;
+      }
+      var strictness = 4;
+      var radios = document.getElementsByName("strictness");
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].checked) strictness = parseInt(radios[i].value, 10);
+      }
+      var useDeptRule = $("opt-dept").checked;
+      var seedText = $("seed").value.trim();
+      var seed;
+      var seedNote = "";
+      if (seedText === "") {
+        seed = Math.floor(Math.random() * 2147483647);
+        seedNote = " (random seed)";
+      } else {
+        seed = parseInt(seedText, 10);
+        if (isNaN(seed)) {
+          showMessage("error", "Seed must be a whole number, or blank for a random seed.");
+          return;
+        }
+      }
+      var rules = [];
+      if (strictness === 8) rules.push(NoSameSubjectDiagonalRule());
+      else rules.push(NoSameSubjectRule());
+      if (useDeptRule) rules.push(NoSameDepartmentRule());
+
+      var planner = new SeatingPlanner(rules, seed);
+      var warnings = planner.feasibilityWarnings(students, halls);
+      var warnText = warnings.length > 0 ? warnings.join("\n") + "\n" : "";
+      try {
+        planner.generate(students, halls);
+      } catch (e) {
+        markPlanStale();
+        renderAll();
+        showMessage("error", warnText + "Seating failed: " + e.message);
+        return;
+      }
+      assignInvigilators();
+      planGenerated = true;
+      lastPlanner = planner;
+      lastSeed = seed;
+      renderAll();
+      showMessage("ok", warnText + "Seating plan generated for " + students.length
+        + " students in " + halls.length + " hall(s) with seed " + seed + seedNote + "."
+        + "\nSearch nodes visited: " + planner.nodesVisited + ".");
+    });
+
+    $("btn-search").addEventListener("click", function () {
+      var rollNo = $("search-roll").value.trim();
+      var result = $("search-result");
+      if (!rollNo) {
+        result.textContent = "Enter a roll number first.";
+        return;
+      }
+      var found = findSeat(halls, rollNo);
+      if (found) {
+        result.textContent = "Roll number " + rollNo + " is seated in "
+          + found.hall.name + ", Row " + found.seat.row + ", Col " + found.seat.col + ".";
+        return;
+      }
+      if (studentExists(rollNo)) {
+        result.textContent = "Roll number " + rollNo + " exists but has no seat yet. Generate a plan first.";
+      } else {
+        result.textContent = "No student with roll number " + rollNo + " found.";
+      }
+    });
+
+    $("btn-validate").addEventListener("click", function () {
+      var result = $("validate-result");
+      if (!planGenerated || !lastPlanner) {
+        result.textContent = "No plan generated yet. Use Generate first.";
+        return;
+      }
+      var violations = lastPlanner.validate(halls);
+      if (violations.length === 0) {
+        result.textContent = "Validation passed: 0 violations. The plan is valid.";
+      } else {
+        result.innerHTML = "Validation found " + violations.length + " violation(s):<ul class='plain'>"
+          + violations.map(function (v) { return "<li>" + esc(v) + "</li>"; }).join("") + "</ul>";
+      }
+    });
+
+    $("btn-save").addEventListener("click", function () {
+      if (!planGenerated) {
+        showMessage("error", "No plan generated yet. Use Generate first.");
+        return;
+      }
+      var text = buildChartText(halls);
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "seating-chart.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showMessage("ok", "Seating chart saved to seating-chart.txt.");
+    });
+
+    $("btn-print").addEventListener("click", function () {
+      window.print();
+    });
+
+    $("btn-stats").addEventListener("click", function () {
+      renderStats();
+      showMessage("info", "Stats refreshed.");
+    });
+
+    $("btn-demo").addEventListener("click", function () {
+      students = createDemoStudents();
+      halls = [createDemoHall()];
+      invigilators = createDemoInvigilators();
+      markPlanStale();
+      renderAll();
+      showMessage("ok", "Demo data loaded: 20 students (9 OOP, 5 DSA, 6 MTH), 1 hall (Hall A, 4 rows x 5 cols), 2 invigilators. Use Generate to create the seating plan.");
+    });
+
+    $("btn-clear").addEventListener("click", function () {
+      students = [];
+      invigilators = [];
+      halls = [];
+      markPlanStale();
+      lastSeed = 0;
+      $("search-result").textContent = "";
+      $("validate-result").textContent = "";
+      renderAll();
+      showMessage("info", "Everything cleared. Add students and halls, or load the demo data.");
+    });
+
+    renderAll();
+    showMessage("info", "Ready. Add students and a hall, or load the demo data to try it out.");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initUI);
+  } else {
+    initUI();
+  }
+}
+</script>
+</body>
+</html>
