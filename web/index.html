@@ -6,79 +6,65 @@
 <title>Smart Exam Seating System</title>
 <style>
   :root {
-    --bg: #0B1016;
-    --card: #151B26;
-    --card2: #1A2230;
-    --field: #0F1620;
-    --ink: #F2F5F8;
-    --muted: #9AA7B8;
-    --line: #26303F;
-    --line2: #33405A;
-    --accent: #C6F432;
-    --accent-hover: #D8FF4D;
-    --accent-ink: #0B1016;
-    --ok: #4ADE80;
-    --ok-bg: rgba(74, 222, 128, 0.10);
-    --warn: #FBBF24;
-    --warn-bg: rgba(251, 191, 36, 0.10);
-    --err: #F87171;
-    --err-bg: rgba(248, 113, 113, 0.10);
-    --info: #7DD3FC;
-    --info-bg: rgba(125, 211, 252, 0.10);
+    --bg: #F8F6F0;
+    --card: #FFFDF8;
+    --field: #FFFFFF;
+    --ink: #16233A;
+    --muted: #5C6470;
+    --line: #D8D2C4;
+    --line2: #C4BCA8;
+    --accent: #1F4E79;
+    --accent-hover: #173D60;
+    --accent-ink: #FFFFFF;
+    --ok: #2E6B34;
+    --ok-bg: #E9F2E7;
+    --warn: #8A6D1B;
+    --warn-bg: #FAF3DF;
+    --err: #A63A2E;
+    --err-bg: #F9E9E6;
+    --info: #1F4E79;
+    --info-bg: #E9EFF5;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(1000px 480px at 50% -10%, #16233A 0%, #0B1016 62%);
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 15px;
     line-height: 1.55;
   }
   header {
-    background: linear-gradient(135deg, #0D1522 0%, #101B2C 55%, #0B1016 100%);
-    border-bottom: 1px solid var(--line);
-    padding: 34px 20px 30px;
-    position: relative;
-  }
-  header::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: -1px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    background: var(--bg);
+    border-bottom: 3px double var(--ink);
+    padding: 36px 20px 26px;
   }
   header .wrap { max-width: 1120px; margin: 0 auto; }
-  .badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
+  .kicker {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--accent);
-    border: 1px solid rgba(198, 244, 50, 0.45);
-    background: rgba(198, 244, 50, 0.08);
-    padding: 5px 12px;
-    border-radius: 999px;
-    margin-bottom: 16px;
   }
   header h1 {
     margin: 0 0 8px 0;
-    font-size: 32px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px;
     line-height: 1.15;
-    letter-spacing: -0.02em;
-    font-weight: 800;
+    font-weight: 700;
+    color: var(--ink);
   }
-  header p { margin: 0; color: #C3CEDD; font-size: 15px; max-width: 720px; }
+  header p { margin: 0; color: #3D4657; font-size: 15px; max-width: 720px; }
   header p.hero-meta { margin-top: 12px; font-size: 13px; color: var(--muted); }
-  header p.hero-meta b { color: var(--accent); font-weight: 700; }
+  header p.hero-meta b { color: var(--ink); font-weight: 700; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 44px 16px; }
   .intro {
     background: var(--card);
     border: 1px solid var(--line);
-    border-left: 4px solid var(--accent);
-    border-radius: 12px;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
     padding: 14px 18px;
     margin-bottom: 18px;
     color: var(--muted);
@@ -91,15 +77,17 @@
     align-items: start;
   }
   .card {
-    background: linear-gradient(180deg, var(--card2), var(--card));
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 4px;
     padding: 20px 22px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 1px 2px rgba(22, 35, 58, 0.05);
   }
   .card h2 {
     margin: 0 0 14px 0;
-    font-size: 17px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
     display: flex;
@@ -108,7 +96,7 @@
   }
   .card h2.sub {
     margin-top: 22px;
-    font-size: 15px;
+    font-size: 16px;
     padding-bottom: 0;
     border-bottom: 0;
   }
@@ -118,16 +106,18 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 13px;
-    font-weight: 800;
+    border-radius: 3px;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    font-weight: 700;
     flex: none;
   }
   .card.wide { grid-column: 1 / -1; }
-  .card.generate { border-color: rgba(198, 244, 50, 0.35); }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px 0; color: #C3CEDD; }
+  .card.generate { border-color: #8FA9C0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px 0; color: #3D4657; }
   label.inline {
     display: inline-flex;
     align-items: center;
@@ -135,30 +125,30 @@
     margin: 0 10px 8px 0;
     padding: 8px 12px;
     border: 1px solid var(--line2);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--field);
     cursor: pointer;
   }
   label.inline:has(input:checked) {
     border-color: var(--accent);
-    background: rgba(198, 244, 50, 0.08);
+    background: var(--info-bg);
     color: var(--ink);
   }
   input[type="text"], input[type="number"], textarea, select {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #2A3547;
-    border-radius: 8px;
+    border: 1px solid #B9B2A0;
+    border-radius: 4px;
     font-size: 14px;
     font-family: inherit;
     background: var(--field);
     color: var(--ink);
   }
-  input::placeholder, textarea::placeholder { color: #5E6B7D; }
+  input::placeholder, textarea::placeholder { color: #8A8FA0; }
   input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.16);
+    box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.14);
   }
   input[type="file"] { color: var(--muted); font-size: 13px; }
   input[type="radio"], input[type="checkbox"] { margin-right: 6px; accent-color: var(--accent); }
@@ -168,32 +158,32 @@
   button {
     font-size: 14px;
     font-weight: 700;
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 10px 18px;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
   button.primary { background: var(--accent); color: var(--accent-ink); }
   button.primary:hover { background: var(--accent-hover); }
-  button.secondary { background: transparent; color: var(--ink); border-color: #3A475C; }
-  button.secondary:hover { background: #1E2939; border-color: #4A5A75; }
-  button.danger { background: transparent; color: var(--err); border-color: rgba(248, 113, 113, 0.5); }
-  button.danger:hover { background: rgba(248, 113, 113, 0.10); }
+  button.secondary { background: transparent; color: var(--ink); border-color: #8A8272; }
+  button.secondary:hover { background: #EFEAE0; border-color: #6E6759; }
+  button.danger { background: transparent; color: var(--err); border-color: rgba(166, 58, 46, 0.55); }
+  button.danger:hover { background: var(--err-bg); }
   .card.generate button.primary {
     width: 100%;
     padding: 13px 18px;
     font-size: 15px;
-    box-shadow: 0 8px 24px rgba(198, 244, 50, 0.22);
+    box-shadow: 0 1px 3px rgba(22, 35, 58, 0.18);
   }
   .actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 10px; }
   .msg {
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 13px 16px;
     margin-bottom: 18px;
     border: 1px solid var(--line);
-    border-left-width: 4px;
+    border-left-width: 3px;
     white-space: pre-line;
     background: var(--card);
     color: var(--ink);
@@ -209,47 +199,52 @@
     padding: 8px 10px;
     text-align: left;
   }
-  table.data th { background: #1B2432; font-size: 13px; color: #C3CEDD; }
-  table.data tbody tr:hover { background: rgba(198, 244, 50, 0.05); }
+  table.data th { background: #EFEAE0; font-size: 13px; color: var(--ink); }
+  table.data tbody tr:hover { background: #F4EFE4; }
   table.data td.num, table.data th.num { text-align: center; }
   .scroll-x { overflow-x: auto; }
   .hall-block { margin-bottom: 22px; }
   .hall-block:last-child { margin-bottom: 0; }
   .hall-title {
+    font-family: Georgia, "Times New Roman", serif;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     margin: 0 0 10px 0;
     padding: 10px 14px;
-    background: #10161F;
+    background: #EFEAE0;
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
-    border-radius: 8px;
+    border-radius: 3px;
   }
   table.seats { border-collapse: collapse; width: 100%; min-width: 420px; }
   table.seats th, table.seats td {
-    border: 1px solid #2A3547;
+    border: 1px solid #B9B2A0;
     padding: 9px 10px;
     text-align: center;
     min-width: 88px;
   }
-  table.seats th { background: #1B2432; font-size: 13px; color: #C3CEDD; }
+  table.seats th { background: #EFEAE0; font-size: 13px; color: var(--ink); }
+  /* Occupied seats are ink-filled, like a printed hall plan. The script sets
+     a per-subject background inline; this paper rule wins on purpose. */
+  table.seats td:not(.empty):not(.rowhead) { background: var(--ink) !important; }
   table.seats td .roll { font-weight: 800; display: block; color: #FFFFFF; font-size: 14px; }
-  table.seats td .sname { font-size: 11px; color: rgba(255, 255, 255, 0.72); display: block; }
-  table.seats td.empty { color: #5E6B7D; background: #10161F; }
-  table.seats tbody td:hover { filter: brightness(1.3); }
+  table.seats td .sname { font-size: 11px; color: rgba(255, 255, 255, 0.75); display: block; }
+  table.seats td.empty { color: #8A8FA0; background: var(--bg); }
+  table.seats tbody td.empty:hover { background: #EFEAE0; }
   table.seats td.rowhead, table.seats th.rowhead {
-    background: #1B2432;
+    background: #EFEAE0;
     font-weight: 700;
     min-width: 64px;
     white-space: nowrap;
-    color: #C3CEDD;
+    color: var(--ink);
   }
   .legend { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .legend span.swatch {
     display: inline-block;
     width: 12px; height: 12px;
-    border-radius: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 2px;
+    border: 1px solid rgba(22, 35, 58, 0.35);
+    background: var(--ink) !important;
     vertical-align: -1px;
     margin: 0 4px 0 10px;
   }
@@ -264,9 +259,9 @@
     display: flex;
     flex-direction: column-reverse;
     gap: 3px;
-    background: #10161F;
+    background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 12px 14px;
   }
   .stats-line span:first-child {
@@ -276,35 +271,32 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .stats-line span:last-child { font-weight: 800; font-size: 18px; color: var(--ink); }
+  .stats-line span:last-child { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 20px; color: var(--ink); }
   #stats-area .stats-line:nth-child(4) span:last-child,
   #stats-area .stats-line:nth-child(5) span:last-child {
     font-size: 13px;
     font-weight: 700;
     line-height: 1.45;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; border-top: 1px solid var(--line); padding-top: 16px; }
   @media (max-width: 640px) {
-    header { padding: 24px 16px 22px; }
-    header h1 { font-size: 25px; }
+    header { padding: 26px 16px 20px; }
+    header h1 { font-size: 26px; }
     .wrap { padding: 16px 12px 34px 12px; }
     .grid { grid-template-columns: 1fr; gap: 14px; }
     .card { padding: 16px; }
   }
   @media print {
-    :root { --ink: #111111; --muted: #555555; --line: #BBBBBB; }
     body { background: #FFFFFF; }
-    header { background: #FFFFFF; border-bottom: 2px solid #111111; }
-    header::after { display: none; }
-    header p { color: #444444; }
-    .badge { color: #111111; border-color: #999999; background: transparent; }
+    header { background: #FFFFFF; }
     .card { background: #FFFFFF; box-shadow: none; break-inside: avoid; }
     label.inline { background: #FFFFFF; }
     .hall-title { background: #FFFFFF; }
     .stats-line { background: #FFFFFF; }
     input[type="text"], input[type="number"], textarea { background: #FFFFFF; color: #111111; border-color: #999999; }
     table.data th, table.seats th, table.seats td.rowhead { background: #EEEEEE !important; color: #111111 !important; }
-    table.seats td { background: #FFFFFF !important; }
+    table.seats td:not(.empty):not(.rowhead) { background: #FFFFFF !important; }
     table.seats td .roll { color: #111111 !important; }
     table.seats td .sname { color: #555555 !important; }
     table.seats td.empty { background: #FFFFFF !important; color: #999999 !important; }
@@ -316,7 +308,7 @@
 <body>
 <header>
   <div class="wrap">
-    <span class="badge">Java OOP Project &middot; Web Demo</span>
+    <p class="kicker">Examination Hall Seating Plan</p>
     <h1>Smart Exam Seating System</h1>
     <p>Automatic exam hall seating plans - students taking the same paper never sit next to each other.</p>
     <p class="hero-meta"><b>4-direction</b> and <b>8-direction</b> rules &middot; Seeded shuffle &middot; Multi-hall support</p>
@@ -478,7 +470,7 @@
     </div>
   </div>
 
-  <footer>Web version of the Java console project "Smart Exam Seating System" - same algorithm, same rules, same messages.</footer>
+  <footer>Smart Exam Seating System - Java OOP project. Same algorithm, same rules, same messages.</footer>
 </div>
 <script>
 "use strict";
