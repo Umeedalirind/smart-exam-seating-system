@@ -1,3 +1,4 @@
 # Web demo is a browser port of the Java project; keep the repo classified as Java
 web/index.html linguist-vendored
 web/index-v1-dark.html linguist-vendored
+web/index-v2-paper.html linguist-vendored
